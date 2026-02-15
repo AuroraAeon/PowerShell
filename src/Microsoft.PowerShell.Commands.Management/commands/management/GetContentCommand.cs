@@ -276,10 +276,16 @@ namespace Microsoft.PowerShell.Commands
                 {
                     foreach (object entry in results)
                     {
-                        if (tailResultQueue.Count == Tail)
-                        {
-                            tailResultQueue.Dequeue();
-                        }
+                        private object[] _tailBuffer;
+                        private int _headIndex = 0;
+                        private bool _isBufferFull = false;
+                        
+                        // Initialization
+                        _tailBuffer = new object[Tail];
+                        
+                        _tailBuffer[_headIndex] = entry;
+                        _headIndex = (_headIndex + 1) % Tail;
+                        _isBufferFull = _isBufferFull || (_headIndex == 0);
 
                         tailResultQueue.Enqueue(entry);
                     }
